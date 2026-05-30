@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CAMU Schedule - Saveetha Engineering College</title>
+
+  <!-- Bootstrap 3.4.1 -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="{% static 'timetable/css/style.css' %}">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="home-btn" title="Home">&#8962;</button>
+    <span class="college-name">{{ college_name }}</span>
+  </div>
+  <div class="user-info">
+    <div class="user-avatar">K</div>
+    {{ student_name }} &nbsp; &#8964;
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo-wrap">
+      <img src="{% static 'timetable/images/logo.png' %}"
+           alt="Saveetha Engineering College"
+           class="sidebar-logo">
+    </div>
+    <nav>
+      <a href="#">Reports</a>
+      <a href="#">Progress report</a>
+      <a href="#">Assessments</a>
+      <a href="#">Holidays</a>
+      <a href="{% url 'timetable:home' %}" class="active">Timetable</a>
+      <a href="#">Teaching content</a>
+      <a href="#">Leave</a>
+      <a href="#">Services</a>
+      <a href="#">Billing</a>
+      <a href="#">Student counselling</a>
+      <a href="#" class="has-arrow">Enrollment <span>&#8964;</span></a>
+      <a href="#">Transcript</a>
+      <a href="#">Activity</a>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- Profile Strip -->
+    <div class="profile-strip">
+      <div class="profile-avatar">K</div>
+      <div class="profile-info">
+        <h3>{{ student_name }}</h3>
+        <p>{{ college_name }}</p>
+        <p>{{ semester }}</p>
+      </div>
+    </div>
+
+    <!-- Title + Weekly Button -->
+    <div class="row">
+      <div class="col-xs-8">
+        <div class="page-title">Timetable</div>
+        <div class="semester-tag">{{ semester }}</div>
+      </div>
+      <div class="col-xs-4 text-right" style="padding-top:8px;">
+        <button class="weekly-btn">Weekly schedule</button>
+      </div>
+    </div>
+
+    <!-- Date Navigation -->
+    <div class="date-nav">
+      <a id="prevDay"
+         href="{% if has_prev %}?day={{ prev_index }}{% else %}#{% endif %}"
+         class="nav-btn {% if not has_prev %}disabled{% endif %}">&#8249;</a>
+
+      <span class="date-label" id="dateLabel">
+        {{ current_date|date:"j F Y" }}
+      </span>
+
+      <a id="nextDay"
+         href="{% if has_next %}?day={{ next_index }}{% else %}#{% endif %}"
+         class="nav-btn {% if not has_next %}disabled{% endif %}">&#8250;</a>
+    </div>
+
+    <!-- Schedule Table -->
+    <div id="scheduleContainer">
+      {% if sessions %}
+        <table class="schedule-table">
+          {% for session in sessions %}
+          <tr>
+            <td>
+              <div class="subject-name">{{ session.subject.name }} ({{ session.subject.code }})</div>
+              <div class="subject-meta">{{ session.time_display }} &nbsp; {{ session.teacher }}</div>
+              {% if session.room %}
+              <div class="subject-room">{{ session.room }}</div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <div class="empty-day">No classes scheduled for this day.</div>
+      {% endif %}
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- Pass Django context to JavaScript -->
+<script>
+  window.CURRENT_INDEX = {{ current_index }};
+  window.TOTAL_DAYS    = {{ total_days }};
+</script>
+
+<!-- App JS -->
+<script src="{% static 'timetable/js/script.js' %}"></script>
+
+</body>
+</html>
